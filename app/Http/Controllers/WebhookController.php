@@ -29,12 +29,13 @@ class WebhookController extends Controller
             if ($request->event_type === 'message.created') {
                 $this->createMessage($event);
                 $event->markAsCompleted($request->event_type);
+                $response = $this->webhookResponse($request->event_id, WebhookEvent::STATUS_COMPLETED);
             } else {
                 $event->markAsFailed("Undefined Event Type");
+                $response = $this->webhookResponse($request->event_id, WebhookEvent::STATUS_FAILED);
             }
 
             $lock->release();
-            $response = $this->webhookResponse($request->event_id, WebhookEvent::STATUS_COMPLETED);
         } else {
             $event = WebhookEvent::where('event_id', $request->event_id)->first();
             $response = $this->webhookResponse($request->event_id, $event ? $event->status : WebhookEvent::STATUS_PENDING);
